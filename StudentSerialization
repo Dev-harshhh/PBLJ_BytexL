@@ -1,0 +1,57 @@
+import java.io.*;
+
+public class StudentSerialization {
+    public static void main(String[] args) {
+        String filename = "student.ser";
+
+        // Create sample student
+        Student s = new Student(101, "Aisha Khan", 8.7);
+
+        // Serialize
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream(filename))) {
+            oos.writeObject(s);
+            System.out.println("Serialized Student to '" + filename + "'.");
+        } catch (IOException e) {
+            System.err.println("Serialization failed: " + e.getMessage());
+            e.printStackTrace();
+            return;
+        }
+
+        // Deserialize
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(filename))) {
+            Object obj = ois.readObject();
+            if (obj instanceof Student) {
+                Student restored = (Student) obj;
+                System.out.println("Deserialized Student:");
+                System.out.println(restored);
+            } else {
+                System.err.println("Deserialized object is not a Student.");
+            }
+        } catch (IOException | ClassNotFoundException e) {
+            System.err.println("Deserialization failed: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}
+
+// Student class (outer class; kept in same file for convenience)
+class Student implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private int studentID;
+    private String name;
+    private double grade;
+
+    public Student(int studentID, String name, double grade) {
+        this.studentID = studentID;
+        this.name = name;
+        this.grade = grade;
+    }
+
+    // getters, setters if needed (omitted for brevity)
+
+    @Override
+    public String toString() {
+        return String.format("Student{studentID=%d, name='%s', grade=%.2f}", studentID, name, grade);
+    }
+}
